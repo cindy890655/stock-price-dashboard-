@@ -7,11 +7,23 @@ import { ApiError, fetchQuote, type Quote } from './lib/quotes'
 import { DEFAULT_SYMBOLS } from './lib/symbols'
 import { sortQuotes, type SortDir, type SortKey } from './lib/sort'
 
+/**
+ * Represents the state of a row in the stock table.
+ * Can be loading, error, or successfully loaded data.
+ */
 type QuoteRow =
   | { kind: 'loading'; symbol: string }
   | { kind: 'error'; symbol: string; message: string }
   | { kind: 'ok'; quote: Quote }
 
+/**
+ * Main Application Component.
+ * 
+ * Responsibilities:
+ * 1. Fetches real-time stock quotes from the API.
+ * 2. Handles local filtering (search) and sorting of stock data.
+ * 3. Displays a 7-day price chart for selected symbols.
+ */
 function App() {
   const [rows, setRows] = useState<QuoteRow[]>(() => DEFAULT_SYMBOLS.map((symbol) => ({ kind: 'loading', symbol })))
   const [loading, setLoading] = useState(false)
@@ -102,6 +114,7 @@ function App() {
     return () => controller.abort()
   }, [selectedSymbol])
 
+  // Memoize the filtered and sorted list to prevent expensive recalculations on every render
   const visibleRows = useMemo(() => {
     const q = query.trim().toUpperCase()
     const okQuotes = rows
